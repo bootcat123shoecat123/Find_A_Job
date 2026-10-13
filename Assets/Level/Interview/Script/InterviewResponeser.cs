@@ -54,23 +54,82 @@ public class InterviewResponeser : MonoBehaviour
         // show the question to the player
         ShowQuestionToPlayer(interviewFlowController.currentQuestionDeck.questions[turnIndex]);
         // wait for the player to watch the question and click the button to continue
+
+        await WaitForPlayerToClickAnyting();
+
         // deal three cards to the player
         interviewFlowController.DealCard(3);
         ShowCardToPlayer(interviewFlowController.currentDrawCards);
 
         //future: wait for the draw animation to finish before allowing the player to choose a card
-        //await WaitForDrawAnimationOver();
+       await WaitForDrawAnimationOver();
 
 
 
         // player has selected a card, now judge the reaction based on the selected card
         
 
-        //await WaitForPlayerToClickAnyting();
+        await WaitForPlayerToClickAnyting();
 
     }
 
-    
+
+        private async Task WaitForDrawAnimationOver()
+        {
+            var root = GetComponent<UIDocument>()?.rootVisualElement;
+            var deck = cardDeck ?? root?.Q<VisualElement>("CardDeck");
+            if (deck == null)
+            {
+                Debug.LogWarning("WaitForDrawAnimationOver: CardDeck not found.");
+                return;
+            }
+
+            var children = new List<VisualElement>();
+            foreach (var child in deck.Children())
+            {
+                if (child != null)
+                    children.Add(child);
+            }
+
+            if (children.Count == 0)
+            {
+                
+                return;
+            }
+
+            const int maxFrames = 60; 
+            int frame = 0;
+
+            while (frame < maxFrames)
+            {
+                bool allOpaque = true;
+                foreach (var child in children)
+                {
+                    if (child == null)
+                        continue;
+
+                    float opacity = child.resolvedStyle.opacity;
+                    if (opacity < 0.99f)
+                    {
+                        allOpaque = false;
+                        break;
+                    }
+                }
+
+                if (allOpaque)
+                {
+                  
+                    return;
+                }
+
+                frame++;
+              
+                await Task.Yield();
+            }
+
+           
+            await Task.Delay(200);
+        }
 
     private void ShowCardToPlayer(List<InterviewReactionCardMaster> currentDrawCards)
     {
@@ -114,7 +173,14 @@ public class InterviewResponeser : MonoBehaviour
     {
         // 嘗試找到一個名為 "ContinueButton" 的按鈕，並等待被點擊
         var root = GetComponent<UIDocument>().rootVisualElement;
-        var continueBtn = root.Q<Button>("B_TalkBubble");
+        var continueBtn = new Button();
+        continueBtn.text = "";
+        continueBtn.style.Clear();
+        continueBtn.style.position=new StyleEnum<Position>(Position.Absolute).keyword;
+        continueBtn.style.width=Length.Percent(10.0f);
+        continueBtn.style.height= Length.Percent(10.0f);
+        continueBtn.style.opacity = 0;
+        continueBtn.tabIndex = 1000;
 
         var tcs = new TaskCompletionSource<bool>();
         void OnClick()
@@ -129,7 +195,7 @@ public class InterviewResponeser : MonoBehaviour
 
     private void ShowQuestionToPlayer(InterviewQuestionMaster interviewQuestionMaster)
     {
-        SoundController.Instance.PlayAudio("Question", SoundController.SoundChannel.SE);
+        
         // put in TalkBubble
         var root = GetComponent<UIDocument>().rootVisualElement;
         var talkBubble = root.Q<Button>("B_TalkBubble");
@@ -138,6 +204,8 @@ public class InterviewResponeser : MonoBehaviour
             talkBubble.text = interviewQuestionMaster.Question_Sentence;
             talkBubble.enabledSelf = true;
         }
+        
+        SoundController.Instance.PlayAudio("Question", SoundController.SoundChannel.SE);
     }
     //Todo:
     void GenerateResponeCards()
@@ -153,8 +221,8 @@ public class InterviewResponeser : MonoBehaviour
             cardRoot.Q<Label>("T_CardSkill").text = card.Card_Effect.Replace(',','\n');
 
             //future:Let Card Have Image Self
-            //cardRoot.Q<Image>("IMG_JobImage").sprite = Resources.Load<Sprite>(job.Job_ImagePath);
-            
+            //cardRoot.Q<Image>("IMG_JobImage").sprite = Resources.Load<Sprite>(card.Card_Path);
+
 
             cardRoot.clicked += () =>
             {

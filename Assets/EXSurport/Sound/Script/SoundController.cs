@@ -10,11 +10,8 @@ namespace SupSystem
     public class SoundController : MonoBehaviour
     {
         // Start is called before the first frame update
-        public static SoundController Instance;
-        public List<AudioClip> BGM;
-        public List<AudioClip> SE;
-        public List<AudioClip> Sound;
-        public List<AudioClip> Special;
+        public static SoundController Instance { get ; private set; }
+        public SoundListScript soundList;
         public bool WipSence;
         public List<AudioSource> playingAudio;
         [SerializeField] GameObject AudioSource;
@@ -29,7 +26,9 @@ namespace SupSystem
             {
                 DontDestroyOnLoad(gameObject);
             }
-            Instance=this;
+            Instance= FindFirstObjectByType<SoundController>();
+
+            
         }
         
         public void PlayAudio(AudioClip sound, SoundChannel audioType, bool isLoop = false)
@@ -45,33 +44,14 @@ namespace SupSystem
         }
         public void PlayAudio(string sound, SoundChannel audioType, bool isLoop = false)
         {
+            
             GameObject audio = Instantiate(AudioSource, transform);
             AudioSource source = audio.GetComponent<AudioSource>();
             source.outputAudioMixerGroup = Mixer.FindMatchingGroups(Enum.GetName(typeof(SoundChannel), audioType))[0];
             source.loop = isLoop;
-            List<AudioClip> TargetList=null;
-            switch (audioType)
-            {
-                
-                case SoundChannel.BGM:
-                    TargetList = BGM;
-                    break;
-                case SoundChannel.SE:
-                    TargetList = SE;
-
-                    break;
-                case SoundChannel.Sound:
-
-                    TargetList = Sound;
-                    break;
-                case SoundChannel.Special:
-                    TargetList = Special;
-                    break;
-                default:
-                    Debug.LogError("Don't input other type without List.");
-                    break;
-            }
-            source.clip=TargetList.Find(e=>e.name== sound);
+            List<AudioClip> targetList = soundList.SwitchSound(audioType);
+            ///
+            source.clip= targetList.Find(e=>e.name== sound);
             playingAudio.Add(source);
             if (source.clip == null)
             {

@@ -19,11 +19,11 @@ namespace SupSystem
         }
         public void PlaySE()
         {
-            soundController.PlayAudio(soundController.SE[0], SoundController.SoundChannel.SE, false);
+           // soundController.PlayAudio(soundController.SE[0], SoundController.SoundChannel.SE, false);
         }
         public void PlaySpecial()
         {
-            soundController.PlayAudio(soundController.Special[0], SoundController.SoundChannel.Special, false);
+            //soundController.PlayAudio(soundController.Special[0], SoundController.SoundChannel.Special, false);
         }
     }
 }
