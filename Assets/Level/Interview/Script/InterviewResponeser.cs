@@ -1,13 +1,16 @@
-using MessagePack;
+Ôªøusing MessagePack;
 using MessagePack.Resolvers;
 using SupSystem;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using UnityEngine.UIElements;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UIElements;
+using UnityEngine.UI;
+using Image = UnityEngine.UIElements.Image;
+using Button = UnityEngine.UIElements.Button;
 
 public class InterviewResponeser : MonoBehaviour
 {
@@ -69,7 +72,6 @@ public class InterviewResponeser : MonoBehaviour
         // player has selected a card, now judge the reaction based on the selected card
         
 
-        await WaitForPlayerToClickAnyting();
 
     }
 
@@ -163,30 +165,31 @@ public class InterviewResponeser : MonoBehaviour
         }
 
         chooseCardTcs = new TaskCompletionSource<bool>();
-        // µ•´›™±Æa¬I¿ª•d§˘
+        // Á≠âÂæÖÁé©ÂÆ∂ÈªûÊìäÂç°Áâá
         await chooseCardTcs.Task;
-        // ≤M≤z
+        // Ê∏ÖÁêÜ
         chooseCardTcs = null;
     }
 
     private async Task WaitForPlayerToClickAnyting()
     {
-        // π¡∏’ß‰®Ï§@≠”¶W¨∞ "ContinueButton" ™∫´ˆ∂s°A®√µ•´›≥Q¬I¿ª
+        Button continueBtn = GetComponent<UIDocument>().rootVisualElement.Q<Button>("ClickToNext");
+        continueBtn.tabIndex = 10000;
+        continueBtn.SetEnabled(true);
+        continueBtn.style.opacity = 1;
         var root = GetComponent<UIDocument>().rootVisualElement;
-        var continueBtn = new Button();
-        continueBtn.text = "";
-        continueBtn.style.Clear();
-        continueBtn.style.position=new StyleEnum<Position>(Position.Absolute).keyword;
-        continueBtn.style.width=Length.Percent(10.0f);
-        continueBtn.style.height= Length.Percent(10.0f);
-        continueBtn.style.opacity = 0;
-        continueBtn.tabIndex = 1000;
-
+        cardDeck = root.Q<VisualElement>("CardDeck");
+        cardDeck.visible=false;
         var tcs = new TaskCompletionSource<bool>();
         void OnClick()
         {
+            Debug.Log("Continue button clicked.");
+            continueBtn.style.opacity = 0f;
+            continueBtn.tabIndex = -11;
+            continueBtn.SetEnabled(false);
             tcs.TrySetResult(true);
             continueBtn.clicked -= OnClick;
+            cardDeck.visible = true;
         }
 
         continueBtn.clicked += OnClick;
@@ -213,13 +216,20 @@ public class InterviewResponeser : MonoBehaviour
         VisualElement root = GetComponent<UIDocument>().rootVisualElement.Q<VisualElement>("CardDeck");
 
         interviewFlowController.currentDrawCards.ForEach (card => {
-        
             var cardPrefab = Resources.Load<VisualTreeAsset>("Prefabs/Interview/UX_ResponeCard").Instantiate();
 
             Button cardRoot = cardPrefab.Q<Button>("B_CardPanel");
             cardRoot.Q<Label>("T_CardName").text = card.Card_Name;
-            cardRoot.Q<Label>("T_CardSkill").text = card.Card_Effect.Replace(',','\n');
+            string effectText = card.Card_Effect.Replace(',', '\n');
 
+            effectText = effectText.Replace("t", "‰ø°È†º");
+            effectText = effectText.Replace("l", "Â•Ω„Åø");
+            effectText = effectText.Replace("s", "„Ç´„Éº„Éâ");
+
+            effectText = effectText.Replace("g", "ËêΩ„Å°Èò≤„Åê");
+
+            cardRoot.Q<Label>("T_CardSkill").text = effectText;
+            Debug.Log($"Generating card: {card.Card_Name} with effect: {card.Card_Effect}");
             //future:Let Card Have Image Self
             //cardRoot.Q<Image>("IMG_JobImage").sprite = Resources.Load<Sprite>(card.Card_Path);
 
@@ -236,7 +246,6 @@ public class InterviewResponeser : MonoBehaviour
 
     private void PlayTheCard(InterviewReactionCardMaster card)
     {
-        SoundController.Instance.PlayAudio("ValueUP", SoundController.SoundChannel.SE);
         interviewFlowController. JudgeReaction(card);
         turnIndex++;
         Task_StartNewTurn();

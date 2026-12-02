@@ -1,5 +1,6 @@
 using MessagePack;
 using MessagePack.Resolvers;
+using SupSystem;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -73,12 +74,15 @@ public class InterviewFlowController
         switch (successfulness)
         {
             case E_Successfulness.Good:
+
                 addition = 2.5f;
                 break;
             case E_Successfulness.Normal:
+
                 addition = 1.0f;
                 break;
             case E_Successfulness.Bad:
+
                 addition = -2.0f;
                 break;
             default:
@@ -171,46 +175,58 @@ public class InterviewFlowController
 
     public void JudgeReaction(InterviewReactionCardMaster card)
     {
-        SetInterviewerStats(card.Card_Effect, JudgeReactionSuccessfulness(card));
+        E_Successfulness successfulness = JudgeReactionSuccessfulness(card);
+        SetInterviewerStats(card.Card_Effect, successfulness);
         
 
     }
 
     public E_Successfulness JudgeReactionSuccessfulness(InterviewReactionCardMaster card)
     {
-
+       
         //judge the reaction card's tag with the question's tag,count good and bad tag match
         int good = 0;
         int bad = 0;
+        //Card_TagArray
         card.Card_TagArray.ForEach(tag =>
         {
+           
             currentDrawQuestions.ForEach(question =>
             {
                 if (question.Question_GoodArray.Contains(tag))
                 {
+
+                    Debug.Log("Good");
                     good++;
                 }
                 else if (question.Question_BadArray.Contains(tag))
                 {
+
+                    Debug.Log("Bad");
                     bad++;
                 }
                 else
                 {
+                    Debug.Log("Normal");
                 }
             });
         });
-
         //Max(Good,Bad),if no tag match or equal,return Normal
         if (good>bad)
         {
+
+            SoundController.Instance.PlayAudio("ValueUP", SoundController.SoundChannel.SE);
             return E_Successfulness.Good;
         }
         else if (bad > good)
         {
+
+            SoundController.Instance.PlayAudio("Error", SoundController.SoundChannel.SE);
             return E_Successfulness.Bad;
         }
         else
         {
+            SoundController.Instance.PlayAudio("ValueUP", SoundController.SoundChannel.SE);
             return E_Successfulness.Normal;
         }
     }

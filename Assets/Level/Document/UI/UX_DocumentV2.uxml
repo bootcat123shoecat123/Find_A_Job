@@ -1,0 +1,6 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="Root" style="flex-grow: 1;">
+        <ui:VisualElement style="flex-grow: 1; left: 10%; top: 10%; right: 10%; bottom: 10%; position: absolute; background-image: url(&quot;project://database/Assets/Level/Document/Texture/rirekisho_01_A4[1]-1.png?fileID=2800000&amp;guid=2c2dadb52d434564c97e57e13d129fd2&amp;type=3#rirekisho_01_A4[1]-1&quot;);"/>
+        <ui:VisualElement name="VE_Includable" style="flex-grow: 1; position: absolute; top: auto; bottom: 54px; left: 60px; right: auto; background-color: rgba(204, 204, 204, 0.73); width: 30%; height: 10%;"/>
+    </ui:VisualElement>
+</ui:UXML>
